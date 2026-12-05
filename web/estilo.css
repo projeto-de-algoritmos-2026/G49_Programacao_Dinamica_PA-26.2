@@ -1,0 +1,25 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0f0f1a;
+    color: #eeeeee;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+main {
+    display: flex;
+    gap: 16px;
+}
+
+canvas {
+    background: #1b1b2f;
+    border: 3px solid #3d3d5c;
+    max-width: 100%;
+}
