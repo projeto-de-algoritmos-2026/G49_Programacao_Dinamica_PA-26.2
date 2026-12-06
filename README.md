@@ -66,9 +66,48 @@ python servidor.py --sem-navegador
 
 ## API
 
-`POST /api/mochila` (a implementar na tarefa G3)
+`POST /api/mochila`
 
-Recebe os itens e a capacidade em JSON e devolve o valor ótimo, os itens escolhidos e a tabela DP.
+Requisição (JSON):
+
+```json
+{
+  "capacidade": 5,
+  "metodo": "iterativa",
+  "itens": [
+    {"nome": "adaga", "peso": 2, "valor": 3},
+    {"nome": "pocao", "peso": 3, "valor": 4}
+  ]
+}
+```
+
+`metodo` é opcional (`"iterativa"` por padrão ou `"recursiva"`).
+
+Resposta (JSON):
+
+```json
+{
+  "valor_otimo": 7,
+  "peso_total": 5,
+  "escolhidos": [0, 1],
+  "tabela": [[0, 0, 0, 0, 0, 0], [0, 0, 3, 3, 3, 3], [0, 0, 3, 4, 4, 7]],
+  "caminho": [[2, 5], [1, 2], [0, 0]]
+}
+```
+
+- `escolhidos`: índices (a partir de 0) dos itens escolhidos, na ordem em que foram enviados.
+- `tabela`: tabela DP com `n + 1` linhas e `capacidade + 1` colunas. Na versão recursiva, as células que a memoização não visitou vêm como `null`.
+- `caminho`: células `[i, w]` percorridas na reconstrução, de `[n, capacidade]` até a linha 0.
+
+Entrada inválida (JSON quebrado, campos faltando, valores negativos) devolve status 400 com `{"erro": "..."}`.
+
+## Testes
+
+```
+python -m unittest discover -s testes -t .
+```
+
+Cobrem casos simples, capacidade 0, item que não cabe, item de peso 0, entradas inválidas, comparação com força bruta (iterativa e recursiva) e o endpoint da API.
 
 ## Divisão de tarefas
 
@@ -76,7 +115,7 @@ Recebe os itens e a capacidade em JSON e devolve o valor ótimo, os itens escolh
 
 - [x] **G1.** Esqueleto do projeto: estrutura de pastas, `servidor.py` servindo a pasta `web/` e abrindo o navegador automaticamente, `index.html` com um canvas vazio, README inicial.
 - [x] **G2.** `algoritmos/mochila.py`: mochila 0/1 iterativa e recursiva com memo, reconstrução dos itens, retorno da tabela.
-- [ ] **G3.** Endpoint `POST /api/mochila` e testes em `testes/test_mochila.py` (casos simples, capacidade 0, item que não cabe, comparação com força bruta).
+- [x] **G3.** Endpoint `POST /api/mochila` e testes em `testes/test_mochila.py` (casos simples, capacidade 0, item que não cabe, comparação com força bruta).
 - [ ] **G4.** Empacotamento em `.exe` com PyInstaller e instruções no README.
 
 ### Samuel Lobo - jogo e interface

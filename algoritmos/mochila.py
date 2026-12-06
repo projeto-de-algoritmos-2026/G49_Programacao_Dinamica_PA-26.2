@@ -12,13 +12,29 @@ def validar_entrada(itens, capacidade):
 
 def reconstruir(itens, capacidade, tabela):
     escolhidos = []
+    caminho = []
     w = capacidade
-    for i in range(len(itens), 0, -1):
+    i = len(itens)
+    caminho.append([i, w])
+    while i > 0:
         if tabela[i][w] != tabela[i - 1][w]:
             escolhidos.append(i - 1)
             w -= itens[i - 1]["peso"]
+        i -= 1
+        caminho.append([i, w])
     escolhidos.reverse()
-    return escolhidos
+    return escolhidos, caminho
+
+
+def montar_resultado(itens, valor_otimo, escolhidos, tabela, caminho):
+    peso_total = sum(itens[i]["peso"] for i in escolhidos)
+    return {
+        "valor_otimo": valor_otimo,
+        "peso_total": peso_total,
+        "escolhidos": escolhidos,
+        "tabela": tabela,
+        "caminho": caminho,
+    }
 
 
 def mochila_iterativa(itens, capacidade):
@@ -37,12 +53,8 @@ def mochila_iterativa(itens, capacidade):
                 com_item = tabela[i - 1][w - peso] + valor
                 tabela[i][w] = max(sem_item, com_item)
 
-    escolhidos = reconstruir(itens, capacidade, tabela)
-    return {
-        "valor": tabela[n][capacidade],
-        "escolhidos": escolhidos,
-        "tabela": tabela,
-    }
+    escolhidos, caminho = reconstruir(itens, capacidade, tabela)
+    return montar_resultado(itens, tabela[n][capacidade], escolhidos, tabela, caminho)
 
 
 def mochila_recursiva(itens, capacidade):
@@ -72,9 +84,5 @@ def mochila_recursiva(itens, capacidade):
     for w in range(capacidade + 1):
         tabela[0][w] = 0
 
-    escolhidos = reconstruir(itens, capacidade, tabela)
-    return {
-        "valor": valor_otimo,
-        "escolhidos": escolhidos,
-        "tabela": tabela,
-    }
+    escolhidos, caminho = reconstruir(itens, capacidade, tabela)
+    return montar_resultado(itens, valor_otimo, escolhidos, tabela, caminho)
