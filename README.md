@@ -75,7 +75,7 @@ Recebe os itens e a capacidade em JSON e devolve o valor ótimo, os itens escolh
 ### Gabriel Fae - base técnica e algoritmo
 
 - [x] **G1.** Esqueleto do projeto: estrutura de pastas, `servidor.py` servindo a pasta `web/` e abrindo o navegador automaticamente, `index.html` com um canvas vazio, README inicial.
-- [ ] **G2.** `algoritmos/mochila.py`: mochila 0/1 iterativa e recursiva com memo, reconstrução dos itens, retorno da tabela.
+- [x] **G2.** `algoritmos/mochila.py`: mochila 0/1 iterativa e recursiva com memo, reconstrução dos itens, retorno da tabela.
 - [ ] **G3.** Endpoint `POST /api/mochila` e testes em `testes/test_mochila.py` (casos simples, capacidade 0, item que não cabe, comparação com força bruta).
 - [ ] **G4.** Empacotamento em `.exe` com PyInstaller e instruções no README.
 
