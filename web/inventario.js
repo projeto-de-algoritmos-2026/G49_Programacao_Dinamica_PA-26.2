@@ -663,5 +663,31 @@ async function tratarCliqueOtimizar() {
     }
 }
 
+// Devolve o valor ótimo da mochila se o resultado estiver válido para os itens atuais, ou 0 caso contrário.
+function valorNaMochila() {
+    if (!ultimoResultado) {
+        return 0;
+    }
+
+    const itensAtuais = estado.itensEncontrados;
+    if (itensUltimaOtimizacao.length !== itensAtuais.length) {
+        return 0;
+    }
+
+    for (let i = 0; i < itensAtuais.length; i++) {
+        const antigo = itensUltimaOtimizacao[i];
+        const atual = itensAtuais[i];
+        if (
+            antigo.nome !== atual.nome ||
+            antigo.peso !== atual.peso ||
+            antigo.valor !== atual.valor
+        ) {
+            return 0;
+        }
+    }
+
+    return ultimoResultado.valor_otimo;
+}
+
 criarPainelInventario();
 renderizarInventario();

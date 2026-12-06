@@ -5,6 +5,14 @@ const TAMANHO_TILE = 40;
 const COLUNAS = 20;
 const LINHAS = 15;
 const DURACAO_MENSAGEM_MS = 2000;
+const DURACAO_MENSAGEM_SAIDA_MS = 3000;
+const INTERVALO_INIMIGOS_MS = 500;
+const VIDAS_INICIAIS = 3;
+const DURACAO_INVULNERAVEL_MS = 1500;
+const INTERVALO_PISCAR_MS = 150;
+
+// Soma dos valores de todos os itens do mapa = 77; 50% arredondado = 39 (altere aqui para mudar a dificuldade)
+const VALOR_MINIMO = 39;
 
 // Legenda: '#' parede, '.' chão, 'D' porta, 'S' início, 'X' saída
 const MAPA = [
@@ -39,12 +47,27 @@ const ITENS_INICIAIS = [
     { nome: "Coroa", peso: 7, valor: 20, x: 14, y: 10, forma: "losango", cor: "#ffca28" }
 ];
 
+// Inimigos que patrulham em linha reta (horizontal ou vertical) entre limiteA e limiteB
+const INIMIGOS_INICIAIS = [
+    { x: 13, y: 3, dx: 1, dy: 0, limiteA: 12, limiteB: 17 },
+    { x: 5, y: 10, dx: 0, dy: 1, limiteA: 9, limiteB: 13 },
+    { x: 15, y: 12, dx: 1, dy: 0, limiteA: 12, limiteB: 17 }
+];
+
 const estado = {
     jogador: encontrarInicio(),
     itensNoMapa: ITENS_INICIAIS.map((item) => ({ ...item })),
     itensEncontrados: [],
+    inimigos: INIMIGOS_INICIAIS.map((inimigo) => ({ ...inimigo })),
+    vidas: VIDAS_INICIAIS,
+    invulneravel: false,
+    visivelPiscar: true,
+    status: "jogando",
+    valorVitoria: 0,
     mensagem: "",
-    temporizadorMensagem: null
+    temporizadorMensagem: null,
+    temporizadorInvulneravel: null,
+    temporizadorPiscar: null
 };
 
 // Procura o tile 'S' no mapa para definir a posição inicial do jogador.
@@ -67,8 +90,9 @@ function ehAndavel(x, y) {
     return MAPA[y][x] !== "#";
 }
 
-// Exibe uma mensagem temporária no topo do canvas por cerca de 2 segundos.
-function mostrarMensagem(texto) {
+// Exibe uma mensagem temporária no topo do canvas pela duração informada.
+function mostrarMensagem(texto, duracao) {
+    const tempoMs = duracao || DURACAO_MENSAGEM_MS;
     estado.mensagem = texto;
 
     if (estado.temporizadorMensagem !== null) {
@@ -79,7 +103,68 @@ function mostrarMensagem(texto) {
         estado.mensagem = "";
         estado.temporizadorMensagem = null;
         desenhar();
-    }, DURACAO_MENSAGEM_MS);
+    }, tempoMs);
+}
+
+// Encerra os temporizadores da invulnerabilidade e garante o jogador visível.
+function encerrarInvulnerabilidade() {
+    if (estado.temporizadorInvulneravel !== null) {
+        clearTimeout(estado.temporizadorInvulneravel);
+        estado.temporizadorInvulneravel = null;
+    }
+    if (estado.temporizadorPiscar !== null) {
+        clearInterval(estado.temporizadorPiscar);
+        estado.temporizadorPiscar = null;
+    }
+    estado.invulneravel = false;
+    estado.visivelPiscar = true;
+}
+
+// Ativa 1,5 segundo de invulnerabilidade com efeito de piscar no personagem.
+function ativarInvulnerabilidade() {
+    encerrarInvulnerabilidade();
+    estado.invulneravel = true;
+    estado.visivelPiscar = false;
+
+    estado.temporizadorPiscar = setInterval(() => {
+        estado.visivelPiscar = !estado.visivelPiscar;
+        desenhar();
+    }, INTERVALO_PISCAR_MS);
+
+    estado.temporizadorInvulneravel = setTimeout(() => {
+        encerrarInvulnerabilidade();
+        desenhar();
+    }, DURACAO_INVULNERAVEL_MS);
+}
+
+// Verifica se o jogador ocupa o mesmo tile que algum inimigo e aplica dano se vulnerável.
+function verificarColisaoInimigo() {
+    if (estado.status !== "jogando" || estado.invulneravel) {
+        return;
+    }
+
+    const colidiu = estado.inimigos.some(
+        (inimigo) => inimigo.x === estado.jogador.x && inimigo.y === estado.jogador.y
+    );
+
+    if (!colidiu) {
+        return;
+    }
+
+    estado.vidas -= 1;
+
+    if (estado.vidas <= 0) {
+        estado.vidas = 0;
+        estado.status = "derrota";
+        encerrarInvulnerabilidade();
+        return;
+    }
+
+    const inicio = encontrarInicio();
+    estado.jogador.x = inicio.x;
+    estado.jogador.y = inicio.y;
+    mostrarMensagem("Atingido por inimigo! Vidas restantes: " + estado.vidas);
+    ativarInvulnerabilidade();
 }
 
 // Verifica se há um item no tile atual do jogador e, se houver, coleta-o.
@@ -108,8 +193,76 @@ function coletarItemNoTile() {
     }
 }
 
-// Move o jogador em (dx, dy) tiles se o destino for andável, coleta itens e redesenha.
+// Verifica a condição de vitória quando o jogador chega ao tile de saída ('X').
+function verificarSaida() {
+    if (MAPA[estado.jogador.y][estado.jogador.x] !== "X") {
+        return;
+    }
+
+    const valorAtual = typeof valorNaMochila === "function" ? valorNaMochila() : 0;
+
+    if (valorAtual >= VALOR_MINIMO) {
+        estado.status = "vitoria";
+        estado.valorVitoria = valorAtual;
+        encerrarInvulnerabilidade();
+        return;
+    }
+
+    if (valorAtual === 0) {
+        mostrarMensagem(
+            "Você precisa de valor " + VALOR_MINIMO + " na mochila. Otimize antes de sair!",
+            DURACAO_MENSAGEM_SAIDA_MS
+        );
+    } else {
+        const faltam = VALOR_MINIMO - valorAtual;
+        mostrarMensagem(
+            "Sua mochila vale " + valorAtual + ", faltam " + faltam + ".",
+            DURACAO_MENSAGEM_SAIDA_MS
+        );
+    }
+}
+
+// Move cada inimigo um tile na sua direção de patrulha, invertendo nos limites ou paredes.
+function moverInimigos() {
+    if (estado.status !== "jogando") {
+        return;
+    }
+
+    for (const inimigo of estado.inimigos) {
+        let proxX = inimigo.x + inimigo.dx;
+        let proxY = inimigo.y + inimigo.dy;
+        let foraDoLimite =
+            inimigo.dx !== 0
+                ? proxX < inimigo.limiteA || proxX > inimigo.limiteB
+                : proxY < inimigo.limiteA || proxY > inimigo.limiteB;
+
+        if (foraDoLimite || !ehAndavel(proxX, proxY)) {
+            inimigo.dx = -inimigo.dx;
+            inimigo.dy = -inimigo.dy;
+            proxX = inimigo.x + inimigo.dx;
+            proxY = inimigo.y + inimigo.dy;
+            foraDoLimite =
+                inimigo.dx !== 0
+                    ? proxX < inimigo.limiteA || proxX > inimigo.limiteB
+                    : proxY < inimigo.limiteA || proxY > inimigo.limiteB;
+        }
+
+        if (!foraDoLimite && ehAndavel(proxX, proxY)) {
+            inimigo.x = proxX;
+            inimigo.y = proxY;
+        }
+    }
+
+    verificarColisaoInimigo();
+    desenhar();
+}
+
+// Move o jogador em (dx, dy) tiles se o destino for andável, verifica itens, inimigos e saída.
 function mover(dx, dy) {
+    if (estado.status !== "jogando") {
+        return;
+    }
+
     const novoX = estado.jogador.x + dx;
     const novoY = estado.jogador.y + dy;
 
@@ -120,6 +273,10 @@ function mover(dx, dy) {
     estado.jogador.x = novoX;
     estado.jogador.y = novoY;
     coletarItemNoTile();
+    verificarColisaoInimigo();
+    if (estado.status === "jogando") {
+        verificarSaida();
+    }
     desenhar();
 }
 
@@ -203,8 +360,37 @@ function desenharItens() {
     }
 }
 
-// Desenha o personagem no tile atual com um círculo colorido e olhos.
+// Desenha os inimigos como quadrados vermelhos com olhos brancos.
+function desenharInimigos() {
+    for (const inimigo of estado.inimigos) {
+        const px = inimigo.x * TAMANHO_TILE + 6;
+        const py = inimigo.y * TAMANHO_TILE + 6;
+        const lado = TAMANHO_TILE - 12;
+
+        ctx.fillStyle = "#e53935";
+        ctx.fillRect(px, py, lado, lado);
+
+        ctx.strokeStyle = "#ffcdd2";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, lado, lado);
+        ctx.lineWidth = 1;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(px + 5, py + 7, 6, 6);
+        ctx.fillRect(px + lado - 11, py + 7, 6, 6);
+
+        ctx.fillStyle = "#1b1b2f";
+        ctx.fillRect(px + 7, py + 9, 3, 3);
+        ctx.fillRect(px + lado - 9, py + 9, 3, 3);
+    }
+}
+
+// Desenha o personagem no tile atual com um círculo colorido e olhos, piscando se invulnerável.
 function desenharJogador() {
+    if (estado.invulneravel && !estado.visivelPiscar) {
+        return;
+    }
+
     const centroX = estado.jogador.x * TAMANHO_TILE + TAMANHO_TILE / 2;
     const centroY = estado.jogador.y * TAMANHO_TILE + TAMANHO_TILE / 2;
 
@@ -225,12 +411,23 @@ function desenharJogador() {
     ctx.fill();
 }
 
-// Desenha o contador de itens no canto e a mensagem temporária de coleta no topo.
+// Desenha o HUD (vidas, itens, objetivo), mensagens temporárias e telas de fim de jogo ou vitória.
 function desenharInterface() {
     ctx.font = "bold 14px monospace";
     ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
 
-    // Contador no canto superior direito
+    // Contador de vidas no canto superior esquerdo
+    const textoVidas = "Vidas: " + estado.vidas;
+    const larguraVidas = 104;
+    ctx.fillStyle = "rgba(15, 15, 26, 0.85)";
+    ctx.fillRect(10, 6, larguraVidas, 28);
+    ctx.strokeStyle = "#e57373";
+    ctx.strokeRect(10.5, 6.5, larguraVidas - 1, 27);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(textoVidas, 10 + larguraVidas / 2, 20);
+
+    // Contador de itens no canto superior direito
     const textoContador = "Itens: " + estado.itensEncontrados.length;
     const larguraContador = 104;
     const xContador = canvas.width - larguraContador - 10;
@@ -239,13 +436,11 @@ function desenharInterface() {
     ctx.fillRect(xContador, 6, larguraContador, 28);
     ctx.strokeStyle = "#4fc3f7";
     ctx.strokeRect(xContador + 0.5, 6.5, larguraContador - 1, 27);
-
     ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
     ctx.fillText(textoContador, xContador + larguraContador / 2, 20);
 
     // Mensagem temporária no topo do canvas
-    if (estado.mensagem) {
+    if (estado.mensagem && estado.status === "jogando") {
         const larguraTexto = ctx.measureText(estado.mensagem).width;
         const larguraCaixa = larguraTexto + 24;
         const xCaixa = Math.floor((canvas.width - larguraCaixa) / 2);
@@ -254,23 +449,63 @@ function desenharInterface() {
         ctx.fillRect(xCaixa, 6, larguraCaixa, 28);
         ctx.strokeStyle = "#ffd54f";
         ctx.strokeRect(xCaixa + 0.5, 6.5, larguraCaixa - 1, 27);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(estado.mensagem, canvas.width / 2, 20);
+    }
+
+    // Objetivo na faixa inferior do canvas
+    const textoObjetivo =
+        "Objetivo: valor " + VALOR_MINIMO + " na mochila e chegar à saída";
+    const larguraObjetivo = ctx.measureText(textoObjetivo).width + 24;
+    const xObjetivo = Math.floor((canvas.width - larguraObjetivo) / 2);
+    const yObjetivo = canvas.height - 34;
+
+    ctx.fillStyle = "rgba(15, 15, 26, 0.85)";
+    ctx.fillRect(xObjetivo, yObjetivo, larguraObjetivo, 28);
+    ctx.strokeStyle = "#8ef0b5";
+    ctx.strokeRect(xObjetivo + 0.5, yObjetivo + 0.5, larguraObjetivo - 1, 27);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(textoObjetivo, canvas.width / 2, yObjetivo + 14);
+
+    // Tela de fim de jogo ou vitória
+    if (estado.status === "derrota" || estado.status === "vitoria") {
+        ctx.fillStyle = "rgba(15, 15, 26, 0.78)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const tituloFinal =
+            estado.status === "vitoria"
+                ? "Você escapou! Valor na mochila: " + estado.valorVitoria
+                : "Fim de jogo";
+        const corBorda = estado.status === "vitoria" ? "#4caf50" : "#e57373";
+
+        ctx.fillStyle = "#1b1b2f";
+        ctx.fillRect(140, 220, 520, 160);
+        ctx.strokeStyle = corBorda;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(140, 220, 520, 160);
+        ctx.lineWidth = 1;
 
         ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.fillText(estado.mensagem, canvas.width / 2, 20);
+        ctx.font = "bold 22px monospace";
+        ctx.fillText(tituloFinal, canvas.width / 2, 280);
+
+        ctx.fillStyle = "#c2c2db";
+        ctx.font = "16px monospace";
+        ctx.fillText("Pressione R para reiniciar", canvas.width / 2, 330);
     }
 }
 
-// Limpa o canvas e redesenha o mapa, os itens, o jogador e a interface.
+// Limpa o canvas e redesenha o mapa, os itens, os inimigos, o jogador e a interface.
 function desenhar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     desenharMapa();
     desenharItens();
+    desenharInimigos();
     desenharJogador();
     desenharInterface();
 }
 
-// Captura as setas e WASD para movimentar o jogador, bloqueando a rolagem nas setas.
+// Captura as setas, WASD para movimentar e R para reiniciar ao final da partida.
 function tratarTecla(evento) {
     const tecla = evento.key;
 
@@ -281,6 +516,13 @@ function tratarTecla(evento) {
         tecla === "ArrowRight"
     ) {
         evento.preventDefault();
+    }
+
+    if (estado.status !== "jogando") {
+        if (tecla.toLowerCase() === "r") {
+            location.reload();
+        }
+        return;
     }
 
     switch (tecla.toLowerCase()) {
@@ -304,4 +546,5 @@ function tratarTecla(evento) {
 }
 
 window.addEventListener("keydown", tratarTecla);
+setInterval(moverInimigos, INTERVALO_INIMIGOS_MS);
 desenhar();
