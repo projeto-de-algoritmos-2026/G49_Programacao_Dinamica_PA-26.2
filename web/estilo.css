@@ -11,15 +11,217 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 16px;
 }
 
 main {
     display: flex;
     gap: 16px;
+    align-items: flex-start;
+    max-width: 100%;
 }
 
 canvas {
     background: #1b1b2f;
     border: 3px solid #3d3d5c;
     max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+#painel-inventario {
+    width: 300px;
+    min-height: 600px;
+    background: #1b1b2f;
+    border: 3px solid #3d3d5c;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#painel-inventario h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #4fc3f7;
+    border-bottom: 1px solid #3d3d5c;
+    padding-bottom: 8px;
+}
+
+.bloco-capacidade {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.texto-capacidade {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.barra-fundo {
+    width: 100%;
+    height: 14px;
+    background: #0f0f1a;
+    border: 1px solid #3d3d5c;
+    overflow: hidden;
+}
+
+.barra-preenchimento {
+    height: 100%;
+    width: 0%;
+    background: #4fc3f7;
+    transition: width 0.2s ease;
+}
+
+.barra-preenchimento.excedida {
+    background: #e57373;
+}
+
+.lista-itens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    max-height: 310px;
+    overflow-y: auto;
+}
+
+.lista-vazia {
+    color: #9a9ab8;
+    font-size: 13px;
+    padding: 8px 0;
+}
+
+.item-inventario {
+    background: #252542;
+    border: 1px solid #3d3d5c;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.item-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.item-nome {
+    font-weight: bold;
+}
+
+.item-detalhes {
+    color: #c2c2db;
+    font-size: 12px;
+}
+
+.item-rotulo {
+    font-size: 11px;
+    padding: 2px 6px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.item-inventario.na-mochila {
+    background: #1d3b2b;
+    border-color: #4caf50;
+}
+
+.item-inventario.na-mochila .item-rotulo {
+    background: #2e7d32;
+    color: #ffffff;
+}
+
+.item-inventario.deixado {
+    background: #1f1f30;
+    border-color: #44445a;
+    color: #8f8fa3;
+}
+
+.item-inventario.deixado .item-detalhes {
+    color: #7a7a90;
+}
+
+.item-inventario.deixado .item-rotulo {
+    background: #3a3a4d;
+    color: #c2c2d1;
+}
+
+.totais-mochila {
+    border-top: 1px solid #3d3d5c;
+    padding-top: 10px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.resultado-otimizacao {
+    background: #172f24;
+    border: 1px solid #4caf50;
+    padding: 8px;
+    font-size: 13px;
+    color: #c8f7d4;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mensagem-erro {
+    background: #3b1d24;
+    border: 1px solid #e57373;
+    padding: 8px;
+    font-size: 12px;
+    color: #ffcdd2;
+}
+
+.oculto {
+    display: none;
+}
+
+#botao-otimizar {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: bold;
+    background: #4fc3f7;
+    color: #0f0f1a;
+    border: none;
+    cursor: pointer;
+}
+
+#botao-otimizar:hover:not(:disabled) {
+    background: #81d4fa;
+}
+
+#botao-otimizar:disabled {
+    background: #3d3d5c;
+    color: #8f8fa3;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1150px) {
+    body {
+        align-items: flex-start;
+    }
+
+    main {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+    #painel-inventario {
+        width: 100%;
+        max-width: 800px;
+        min-height: auto;
+    }
 }

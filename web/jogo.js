@@ -102,6 +102,10 @@ function coletarItemNoTile() {
     mostrarMensagem(
         "Coletou: " + item.nome + " (peso " + item.peso + ", valor " + item.valor + ")"
     );
+
+    if (typeof atualizarInventario === "function") {
+        atualizarInventario();
+    }
 }
 
 // Move o jogador em (dx, dy) tiles se o destino for andável, coleta itens e redesenha.
