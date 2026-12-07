@@ -7,7 +7,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from algoritmos.mochila import mochila_iterativa, mochila_recursiva
 
-PASTA_BASE = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    PASTA_BASE = sys._MEIPASS
+else:
+    PASTA_BASE = os.path.dirname(os.path.abspath(__file__))
 PASTA_WEB = os.path.join(PASTA_BASE, "web")
 PORTA_PADRAO = 8000
 LIMITE_CELULAS = 2000000

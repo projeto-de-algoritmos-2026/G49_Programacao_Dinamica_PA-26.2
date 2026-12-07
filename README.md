@@ -47,11 +47,33 @@ python servidor.py --porta 8080
 python servidor.py --sem-navegador
 ```
 
+## Gerar o executável (.exe)
+
+Opcional, para rodar o jogo sem ter o Python instalado. Precisa do Python e do PyInstaller só na máquina que gera o `.exe`.
+
+1. Dê dois cliques em `empacotar.bat` (ou rode no terminal), que executa:
+
+```
+pip install pyinstaller
+python -m PyInstaller --onefile --name DungeonDaMochila --add-data "web;web" servidor.py
+```
+
+2. O executável sai em `dist/DungeonDaMochila.exe` (cerca de 9 MB). Basta dar dois cliques: abre uma janela de terminal com o servidor e o jogo no navegador. Para encerrar, feche a janela do terminal.
+3. As mesmas opções funcionam: `DungeonDaMochila.exe --porta 8080` e `--sem-navegador`.
+
+Observações:
+
+- A pasta `web/` vai embutida dentro do `.exe` (`--add-data`). Se mudar algum arquivo de `web/`, gere o `.exe` de novo.
+- Em Linux/macOS o separador do `--add-data` é `:` (`--add-data "web:web"`).
+- As pastas `build/` e `dist/` e o arquivo `.spec` são gerados e ficam fora do git (`.gitignore`).
+- Alguns antivírus desconfiam de `.exe` feitos com PyInstaller; se acontecer, rode com `python servidor.py`.
+
 ## Estrutura de pastas
 
 ```
 /
 ├── servidor.py          # servidor HTTP + rotas da API
+├── empacotar.bat        # gera dist/DungeonDaMochila.exe (PyInstaller)
 ├── algoritmos/
 │   └── mochila.py       # mochila 0/1: iterativa, recursiva c/ memo, reconstrução
 ├── testes/
@@ -116,7 +138,7 @@ Cobrem casos simples, capacidade 0, item que não cabe, item de peso 0, entradas
 - [x] **G1.** Esqueleto do projeto: estrutura de pastas, `servidor.py` servindo a pasta `web/` e abrindo o navegador automaticamente, `index.html` com um canvas vazio, README inicial.
 - [x] **G2.** `algoritmos/mochila.py`: mochila 0/1 iterativa e recursiva com memo, reconstrução dos itens, retorno da tabela.
 - [x] **G3.** Endpoint `POST /api/mochila` e testes em `testes/test_mochila.py` (casos simples, capacidade 0, item que não cabe, comparação com força bruta).
-- [ ] **G4.** Empacotamento em `.exe` com PyInstaller e instruções no README.
+- [x] **G4.** Empacotamento em `.exe` com PyInstaller e instruções no README.
 
 ### Samuel Lobo - jogo e interface
 
