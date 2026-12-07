@@ -2,7 +2,7 @@ const CAPACIDADE_MOCHILA = 15;
 const INTERVALO_PASSO_MS = 700;
 
 // MOCK TEMPORÁRIO: o cálculo real é feito pelo servidor em /api/mochila
-const USAR_MOCK = true;
+const USAR_MOCK = false;
 
 // Guarda a última resposta completa da otimização para exibição da tabela DP.
 var ultimoResultado = null;

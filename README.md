@@ -142,9 +142,9 @@ Cobrem casos simples, capacidade 0, item que não cabe, item de peso 0, entradas
 
 ### Samuel Lobo - jogo e interface
 
-- [ ] **S1.** Mapa da dungeon em grade (salas, paredes, portas) desenhado no canvas e movimentação do personagem com teclado, com colisão.
-- [ ] **S2.** Itens espalhados pelo mapa (nome, peso, valor, forma/cor desenhada em código) e coleta para uma lista de "itens encontrados".
-- [ ] **S3.** `inventario.js`: painel com itens encontrados e capacidade da mochila, botão "Otimizar mochila" que chama a API e aplica o resultado.
-- [ ] **S4.** Visualização da tabela DP no painel, destacando as células da reconstrução; inimigos simples e condição de vitória (ex.: chegar à saída com valor mínimo na mochila).
+- [x] **S1.** Mapa da dungeon em grade (salas, paredes, portas) desenhado no canvas e movimentação do personagem com teclado, com colisão.
+- [x] **S2.** Itens espalhados pelo mapa (nome, peso, valor, forma/cor desenhada em código) e coleta para uma lista de "itens encontrados".
+- [x] **S3.** `inventario.js`: painel com itens encontrados e capacidade da mochila, botão "Otimizar mochila" que chama a API e aplica o resultado.
+- [x] **S4.** Visualização da tabela DP no painel, destacando as células da reconstrução; inimigos simples e condição de vitória (ex.: chegar à saída com valor mínimo na mochila).
 
-Dependência: **S3 depende de G3**. Até lá, usar um mock da resposta da API.
+Dependência: **S3 depende de G3** (concluída: o inventário já usa a API real em `/api/mochila`).
