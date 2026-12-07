@@ -148,3 +148,7 @@ Cobrem casos simples, capacidade 0, item que não cabe, item de peso 0, entradas
 - [x] **S4.** Visualização da tabela DP no painel, destacando as células da reconstrução; inimigos simples e condição de vitória (ex.: chegar à saída com valor mínimo na mochila).
 
 Dependência: **S3 depende de G3** (concluída: o inventário já usa a API real em `/api/mochila`).
+
+### Link do vídeo
+
+https://youtu.be/3TT56i1djEw
